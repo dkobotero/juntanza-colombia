@@ -1,0 +1,14 @@
+/* ============================================================
+   CONFIGURACIÓN DE SUPABASE
+   Rellena estos dos valores con los de TU proyecto de Supabase.
+   Los encuentras en: Supabase → tu proyecto → Project Settings →
+   API → "Project URL" y "anon public" key.
+
+   Estos valores son PÚBLICOS y seguros de publicar: la seguridad
+   real la dan las políticas (RLS) de la base de datos.
+   Mientras estén vacíos, la web funciona en modo demostración.
+   ============================================================ */
+window.SUPABASE_CONFIG = {
+  url: "",       // ej: https://abcdxyz.supabase.co
+  anonKey: ""    // ej: eyJhbGciOiJIUzI1NiIsInR5cCI6...
+};
