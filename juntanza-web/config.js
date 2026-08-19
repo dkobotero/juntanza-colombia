@@ -9,6 +9,6 @@
    Mientras estén vacíos, la web funciona en modo demostración.
    ============================================================ */
 window.SUPABASE_CONFIG = {
-  url: "",       // ej: https://abcdxyz.supabase.co
-  anonKey: ""    // ej: eyJhbGciOiJIUzI1NiIsInR5cCI6...
+  url: "https://lymdddqdedcwasvhyxhy.supabase.co",       // ej: https://abcdxyz.supabase.co
+  anonKey: "sb_publishable_2VfBIK2D1aT_hC6qcRAV0Q_Iwa0w0J2"    // ej: eyJhbGciOiJIUzI1NiIsInR5cCI6...
 };
