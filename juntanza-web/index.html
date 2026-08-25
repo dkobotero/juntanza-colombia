@@ -86,6 +86,10 @@
   .pop .amt{font-family:'Anton';font-size:1.4rem;color:var(--orange);margin:6px 0 2px}
   .pop .use{font-size:.86rem;color:#444}
   .epi{font-size:.72rem;background:var(--red);color:#fff;padding:2px 7px;border-radius:10px;font-weight:600;display:inline-block;margin-top:6px}
+  .pop .status-mini{font-size:.72rem;font-weight:700;display:inline-block;margin-top:6px}
+  .pin{width:26px;height:26px;animation:pindrop .45s cubic-bezier(.34,1.56,.64,1)}
+  .pin span{display:block;width:26px;height:26px;background:var(--pc);border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+  @keyframes pindrop{0%{transform:translateY(-16px);opacity:0}60%{opacity:1}100%{transform:translateY(0)}}
 
   .trace{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin-top:10px}
   .tcard{background:#fff;border-radius:18px;padding:22px;box-shadow:var(--shadow-sm);border-top:5px solid var(--orange);transition:transform .15s}
@@ -149,7 +153,6 @@
       <a href="#mapa">Mapa</a>
       <a href="#trazabilidad">Trazabilidad</a>
       <a href="#galeria">El evento</a>
-      <button class="btn-admin" onclick="openAdmin()">Modo administrador</button>
     </div>
   </div>
 </nav>
@@ -164,7 +167,7 @@
     <p class="hero-meta">Domingo 16 de agosto · Barcelona · taquilla inversa</p>
     <div class="hero-counter">
       <div class="lbl">Total recaudado</div>
-      <div class="val"><span id="heroTotal">9.200</span> <small>€</small></div>
+      <div class="val"><span id="heroTotal">10.745</span> <small>€</small></div>
     </div>
   </div>
 </header>
@@ -174,13 +177,13 @@
     <div class="sec-head">
       <span class="sec-script">las cifras</span>
       <h2 class="sec-title">Lo que logramos juntxs</h2>
-      <p class="sec-note">El total recaudado es real. El desglose y el destino se irán actualizando desde el panel de administradores.</p>
+      <p class="sec-note">El total recaudado es real. El desglose y el destino se actualizan conforme se confirman los envíos a cada asociación.</p>
     </div>
     <div class="stats">
-      <div class="stat"><div class="num oj" id="statTotal">9.200 €</div><div class="cap">Recaudado</div></div>
+      <div class="stat"><div class="num oj" id="statTotal">10.745 €</div><div class="cap">Recaudado</div></div>
       <div class="stat"><div class="num" id="statPeople">~500</div><div class="cap">Asistentes</div></div>
       <div class="stat"><div class="num">24</div><div class="cap">Artistas</div></div>
-      <div class="stat"><div class="num" id="statZones">5</div><div class="cap">Zonas apoyadas</div></div>
+      <div class="stat"><div class="num" id="statZones">10</div><div class="cap">Zonas apoyadas</div></div>
     </div>
     <div class="split" style="margin-top:40px">
       <div class="bars">
@@ -257,33 +260,6 @@
     <p class="credit">Fotografía por @dkbootero · Proyecto web: Santi</p>
   </div>
 </footer>
-
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>Panel de administrador</h3>
-      <button onclick="closeAdmin()">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div id="loginView">
-        <div class="note" id="loginNote">Acceso solo para administradores. Introduce tu correo y contraseña.</div>
-        <div class="field"><label>Correo</label><input type="email" id="admEmail" placeholder="tucorreo@ejemplo.com"></div>
-        <div class="field"><label>Contraseña</label><input type="password" id="admPass" placeholder="••••••••"></div>
-        <button class="save" id="loginBtn" onclick="doLogin()">Entrar</button>
-      </div>
-      <div id="editView" style="display:none">
-        <div class="note" id="editNote">Cambios guardados en la base de datos: se actualizan para todos los visitantes.</div>
-        <div class="adm-sub">Cifras generales</div>
-        <div class="field"><label>Total recaudado (€)</label><input type="number" id="e_total"></div>
-        <div class="field"><label>Asistentes</label><input type="text" id="e_people"></div>
-        <div class="adm-sub">Destinos de fondos</div>
-        <div id="admDestinations"></div>
-        <button class="save" id="saveBtn" onclick="applyEdits()">Guardar cambios</button>
-        <button class="logout" onclick="doLogout()">Cerrar sesión</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
