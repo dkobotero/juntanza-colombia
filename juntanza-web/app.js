@@ -1,30 +1,40 @@
 /* ============================================================
    Juntanza Solidaria por Colombia — lógica de la web
-   Lee y guarda datos en Supabase. Si Supabase no está
-   configurado (config.js vacío), usa los datos semilla de abajo
-   y el panel de administrador funciona en modo demostración.
+   Lee los datos desde Supabase. Si Supabase no está configurado
+   (config.js vacío), usa los datos semilla de abajo como respaldo.
    ============================================================ */
 
 /* ---------- Datos semilla (respaldo / primera carga) ---------- */
 const SEED = {
-  total: 9200,
+  total: 10745.06,
   people: "~500",
   sources: [
-    {label:"Taquilla inversa (efectivo)", val:5400, color:"#EE7A2E"},
-    {label:"Venta de fotografías", val:1800, color:"#3E2C5A"},
-    {label:"Barra solidaria", val:1400, color:"#0033A0"},
-    {label:"Donaciones online", val:600, color:"#CE1126"}
+    {label:"Taquilla inversa", val:3415.70, color:"#EE7A2E"},
+    {label:"Bizum solidario", val:3167.04, color:"#3E2C5A"},
+    {label:"Barra", val:2615, color:"#0033A0"},
+    {label:"Mercadillo", val:938.60, color:"#159A6B"},
+    {label:"Comida", val:895, color:"#CE1126"},
+    {label:"Otros", val:826.04, color:"#6C3FA6"}
   ],
   destinations: [
-    {id:1, name:"Fundación Manos por el Chocó", zone:"San José del Palmar · Chocó", use:"Reconstrucción de viviendas en la zona del epicentro", amount:2800, lat:4.898, lng:-76.238, status:"En curso", epicenter:true},
-    {id:2, name:"Asociación Reconstruir Risaralda", zone:"Pereira · Risaralda", use:"Apoyo económico a familias de víctimas", amount:2000, lat:4.814, lng:-75.694, status:"En curso", epicenter:false},
-    {id:3, name:"Colectivo Salud para el Valle", zone:"Cali · Valle del Cauca", use:"Atención médica y material para heridos", amount:1900, lat:3.452, lng:-76.532, status:"En curso", epicenter:false},
-    {id:4, name:"Red Solidaria de Caldas", zone:"Manizales · Caldas", use:"Kits de emergencia, alimentos y agua", amount:1300, lat:5.070, lng:-75.517, status:"Pendiente", epicenter:false},
-    {id:5, name:"Fundación Semillas de Armenia", zone:"Armenia · Quindío", use:"Reparación de viviendas averiadas", amount:1200, lat:4.533, lng:-75.681, status:"Pendiente", epicenter:false}
+    {id:1, name:"Red Nacional de Mujeres", zone:"Chocó (lugar por confirmar)", use:"Ayuda a mujeres y disidencias | @rmmcolombia", amount:2204.02, lat:5.6919, lng:-76.6583, status:"Enviado 21/08/2026", epicenter:false},
+    {id:2, name:"Corporación Son de Fuego", zone:"Pereira, Risaralda", use:"Apoyo a la comunidad | @sonde.fuego", amount:1873.41, lat:4.8143, lng:-75.6946, status:"En curso", epicenter:false},
+    {id:3, name:"Asociación Herrera Ashe", zone:"Quibdó (Chocó) y Buenaventura (Valle)", use:"Reconstrucción de viviendas en la Comunidad Dosboc | @asociacion_herrera", amount:1873.41, lat:5.722, lng:-76.625, status:"En curso", epicenter:false},
+    {id:4, name:"Corporación Memoria y Paz - Cormepaz", zone:"Buenaventura, Valle del Cauca", use:"Ayuda a líderes, lideresas y familias | @casa_social_cultural_y_memoria", amount:1653.01, lat:3.8801, lng:-77.0313, status:"En curso", epicenter:false},
+    {id:5, name:"Corporación Nacional de Reincorporación", zone:"Territorio por confirmar", use:"Ayuda a firmantes de paz | @cnr_comunitaria", amount:1653.01, lat:null, lng:null, status:"Por confirmar", epicenter:false},
+    {id:6, name:"Cat Manía Colombia", zone:"Quibdó, Chocó", use:"Ayuda a animales | @catmaniacolombia", amount:661.20, lat:5.665, lng:-76.68, status:"En curso", epicenter:false},
+    {id:7, name:"Familia de Claudia", zone:"Dagua, Valle del Cauca", use:"Apoyo directo a familia damnificada de la Juntanza | @claudiagirasol17", amount:206.75, lat:3.6585, lng:-76.6905, status:"En curso", epicenter:false},
+    {id:8, name:"Familia de Daniela", zone:"Pereira, Risaralda", use:"Apoyo directo a familia damnificada de la Juntanza | @yosoydanielasantos", amount:206.75, lat:4.8050, lng:-75.7050, status:"En curso", epicenter:false},
+    {id:9, name:"Familia de Maribel", zone:"Pereira, Risaralda", use:"Apoyo directo a familia damnificada de la Juntanza | @bel_mobu", amount:206.75, lat:4.8250, lng:-75.6850, status:"En curso", epicenter:false},
+    {id:10, name:"Familia de Santi", zone:"El Águila, Valle del Cauca", use:"Apoyo directo a familia damnificada de la Juntanza | @dkobotero", amount:206.75, lat:4.9078, lng:-76.0447, status:"En curso", epicenter:false}
   ]
 };
 
 let DATA = JSON.parse(JSON.stringify(SEED));
+
+/* ---------- Paleta: un color distinto por destino ---------- */
+const COLORS = ['#CE1126','#EE7A2E','#0033A0','#E0A800','#D6336C','#12A5B8','#7A5230','#159A6B','#6C3FA6','#E8590C'];
+const colorFor = i => COLORS[((i%COLORS.length)+COLORS.length)%COLORS.length];
 
 /* ---------- Cliente Supabase (si está configurado) ---------- */
 let supa = null;
@@ -88,16 +98,33 @@ function renderSources(){
     </div>`).join('');
 }
 function renderTrace(){
-  document.getElementById('traceCards').innerHTML = DATA.destinations.map(d=>`
-    <div class="tcard">
-      <div class="zone">${d.zone||''}</div>
+  document.getElementById('traceCards').innerHTML = DATA.destinations.map((d,i)=>`
+    <div class="tcard" style="border-top-color:${colorFor(i)}">
+      <div class="zone" style="color:${colorFor(i)}">${d.zone||''}</div>
       <h4>${d.name||''}</h4>
       <div class="amt">${fmt(d.amount)} € <span class="amt-pct">(${pct(d.amount)})</span></div>
       <div class="use">${linkify(d.use)}</div>
-      <span class="status ${d.status==='Pendiente'?'pend':''}">${d.status||''}</span>
+      <span class="status ${d.status==='Pendiente'||/confirmar/i.test(d.status||'')?'pend':''}">${d.status||''}</span>
     </div>`).join('');
 }
-let map, markers=[];
+let map, layers=[];
+function pin(color){
+  return L.divIcon({className:'',
+    html:`<div class="pin" style="--pc:${color}"><span></span></div>`,
+    iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-24]});
+}
+function addMarker(d, i, lat, lng){
+  const m = L.marker([lat,lng],{icon:pin(colorFor(i))}).addTo(map);
+  m.bindPopup(`<div class="pop" style="border-left:5px solid ${colorFor(i)};padding-left:10px">
+    <div class="zone">${d.zone||''}</div>
+    <h4>${d.name||''}</h4>
+    <div class="amt">${fmt(d.amount)} € <span style="font-size:.6em;color:#5b4780">(${pct(d.amount)})</span></div>
+    <div class="use">${linkify(d.use)}</div>
+    <span class="status-mini" style="color:${/confirmar|pend/i.test(d.status||'')?'#d8641a':'#2e8b57'}">${d.status||''}</span>
+  </div>`);
+  layers.push(m);
+  return m;
+}
 function renderMap(){
   if(typeof L === 'undefined'){
     document.getElementById('map').innerHTML =
@@ -106,117 +133,67 @@ function renderMap(){
     return;
   }
   if(!map){
-    map = L.map('map',{scrollWheelZoom:false}).setView([4.6,-75.9],7);
+    map = L.map('map',{scrollWheelZoom:false}).setView([4.6,-76.2],7);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:18}).addTo(map);
   }
-  markers.forEach(m=>map.removeLayer(m)); markers=[];
-  DATA.destinations.forEach(d=>{
-    if(isNaN(d.lat)||isNaN(d.lng)) return;
-    const color = d.epicenter ? '#CE1126' : '#EE7A2E';
-    const icon = L.divIcon({className:'',
-      html:`<div style="background:${color};width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.35);border:2px solid #fff"></div>`,
-      iconSize:[26,26],iconAnchor:[13,26],popupAnchor:[0,-26]});
-    const m = L.marker([d.lat,d.lng],{icon}).addTo(map);
-    m.bindPopup(`<div class="pop"><div class="zone">${d.zone||''}</div><h4>${d.name||''}</h4><div class="amt">${fmt(d.amount)} € <span style="font-size:.7em;color:#5b4780">(${pct(d.amount)})</span></div><div class="use">${linkify(d.use)}</div>${d.epicenter?'<span class="epi">Zona del epicentro</span>':''}</div>`);
-    markers.push(m);
+  // limpiar capas previas (marcadores, líneas y puntos de centro)
+  layers.forEach(l=>map.removeLayer(l)); layers=[];
+
+  // solo destinos con coordenadas válidas
+  const pts = DATA.destinations
+    .map((d,i)=>({d,i}))
+    .filter(o=> o.d.lat!=null && o.d.lng!=null && !isNaN(o.d.lat) && !isNaN(o.d.lng));
+
+  // agrupar los que están muy cerca (misma ciudad / zona)
+  const TH = 0.09; // umbral en grados (~10 km) para considerarlos "el mismo punto"
+  const clusters = [];
+  pts.forEach(o=>{
+    let c = clusters.find(cl => Math.hypot(cl.lat-o.d.lat, cl.lng-o.d.lng) < TH);
+    if(!c){ c = {items:[], lat:o.d.lat, lng:o.d.lng}; clusters.push(c); }
+    c.items.push(o);
+    c.lat = c.items.reduce((s,x)=>s+x.d.lat,0)/c.items.length;
+    c.lng = c.items.reduce((s,x)=>s+x.d.lng,0)/c.items.length;
   });
+
+  const bounds = [];
+  clusters.forEach(cl=>{
+    const n = cl.items.length;
+    if(n === 1){
+      const {d,i} = cl.items[0];
+      addMarker(d, i, d.lat, d.lng);
+      bounds.push([d.lat, d.lng]);
+    } else {
+      // abrir en abanico alrededor del centro de la zona
+      const R = 0.16 + 0.03*n;                 // radio del abanico (grados)
+      const latRad = cl.lat*Math.PI/180;
+      // punto central de la zona
+      const dot = L.circleMarker([cl.lat, cl.lng],
+        {radius:4, color:'#3E2C5A', weight:2, fillColor:'#fff', fillOpacity:1}).addTo(map);
+      layers.push(dot);
+      cl.items.forEach((o,k)=>{
+        const ang = (2*Math.PI/n)*k - Math.PI/2;
+        const plat = cl.lat + R*Math.cos(ang);
+        const plng = cl.lng + R*Math.sin(ang)/Math.cos(latRad);
+        // línea que conecta el punto con el centro de su zona
+        const leg = L.polyline([[cl.lat,cl.lng],[plat,plng]],
+          {color:colorFor(o.i), weight:2, opacity:.55, dashArray:'2,5'}).addTo(map);
+        layers.push(leg);
+        addMarker(o.d, o.i, plat, plng);
+        bounds.push([plat, plng]);
+      });
+    }
+  });
+
+  if(bounds.length){
+    map.fitBounds(bounds, {padding:[55,55], maxZoom:9});
+  }
 }
 function renderAll(){ renderStats(); renderSources(); renderTrace(); renderMap(); }
 
-/* ---------- Administración ---------- */
-function openAdmin(){ document.getElementById('overlay').classList.add('on'); refreshAuthView(); }
-function closeAdmin(){ document.getElementById('overlay').classList.remove('on'); }
-
-async function refreshAuthView(){
-  const note = document.getElementById('loginNote');
-  if(!supa){
-    note.className='note warn';
-    note.innerHTML='⚙️ Modo demostración (sin base de datos configurada). Contraseña de prueba: <b>demo</b>. Los cambios no se guardan al recargar.';
-    document.getElementById('admEmail').style.display='none';
-    return;
-  }
-  const {data:{session}} = await supa.auth.getSession();
-  if(session){ showEditForm(); }
-}
-
-async function doLogin(){
-  const email = document.getElementById('admEmail').value.trim();
-  const pass = document.getElementById('admPass').value;
-  const btn = document.getElementById('loginBtn');
-  if(!supa){
-    if(pass.toLowerCase()==='demo'){ showEditForm(); }
-    else { alert('Contraseña incorrecta. En la demo escribe: demo'); }
-    return;
-  }
-  btn.disabled = true; btn.textContent='Entrando…';
-  const {error} = await supa.auth.signInWithPassword({email, password:pass});
-  btn.disabled = false; btn.textContent='Entrar';
-  if(error){ alert('No se pudo iniciar sesión: '+error.message); return; }
-  showEditForm();
-}
-async function doLogout(){
-  if(supa) await supa.auth.signOut();
-  document.getElementById('editView').style.display='none';
-  document.getElementById('loginView').style.display='block';
-  document.getElementById('admPass').value='';
-}
-
-function showEditForm(){
-  document.getElementById('loginView').style.display='none';
-  document.getElementById('editView').style.display='block';
-  const note=document.getElementById('editNote');
-  if(!supa){ note.className='note warn'; note.textContent='Modo demostración: los cambios se ven al instante pero no se guardan al recargar.'; }
-  document.getElementById('e_total').value = DATA.total;
-  document.getElementById('e_people').value = DATA.people;
-  document.getElementById('admDestinations').innerHTML = DATA.destinations.map((d,i)=>`
-    <div style="background:#f7fafb;border-radius:12px;padding:14px;margin-bottom:12px">
-      <div class="field" style="margin-bottom:8px"><label>Asociación</label><input type="text" data-i="${i}" data-k="name" value="${(d.name||'').replace(/"/g,'&quot;')}"></div>
-      <div class="field" style="margin-bottom:8px"><label>Zona</label><input type="text" data-i="${i}" data-k="zone" value="${(d.zone||'').replace(/"/g,'&quot;')}"></div>
-      <div class="field" style="margin-bottom:8px"><label>Uso de los fondos</label><input type="text" data-i="${i}" data-k="use" value="${(d.use||'').replace(/"/g,'&quot;')}"></div>
-      <div class="field" style="margin-bottom:8px"><label>Monto (€)</label><input type="number" data-i="${i}" data-k="amount" value="${d.amount}"></div>
-      <div class="field" style="margin-bottom:0"><label>Estado</label><input type="text" data-i="${i}" data-k="status" value="${(d.status||'').replace(/"/g,'&quot;')}"></div>
-    </div>`).join('');
-}
-
-async function applyEdits(){
-  DATA.total = parseInt(document.getElementById('e_total').value)||0;
-  DATA.people = document.getElementById('e_people').value;
-  document.querySelectorAll('#admDestinations input').forEach(inp=>{
-    const i=+inp.dataset.i, k=inp.dataset.k;
-    DATA.destinations[i][k] = (k==='amount') ? (parseInt(inp.value)||0) : inp.value;
-  });
-
-  if(supa){
-    const btn=document.getElementById('saveBtn');
-    btn.disabled=true; btn.textContent='Guardando…';
-    try{
-      const {error:e1} = await supa.from('config').upsert({
-        id:1, total:DATA.total, people:DATA.people, sources:DATA.sources, updated_at:new Date().toISOString()
-      });
-      if(e1) throw e1;
-      for(const d of DATA.destinations){
-        const {error:e2} = await supa.from('destinos').update({
-          name:d.name, zone:d.zone, use:d.use, amount:d.amount, status:d.status
-        }).eq('id', d.id);
-        if(e2) throw e2;
-      }
-      btn.disabled=false; btn.textContent='Guardar cambios';
-      alert('¡Guardado! Los cambios ya están publicados.');
-    }catch(err){
-      btn.disabled=false; btn.textContent='Guardar cambios';
-      alert('Error al guardar: '+err.message);
-      return;
-    }
-  }
-  renderAll();
-  closeAdmin();
-}
-
-document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeAdmin(); });
-
 /* ---------- Arranque ---------- */
 (async function init(){
-  renderAll();          // pinta con SEED de inmediato
-  await loadData();     // si hay Supabase, refresca con datos reales
+  renderStats();        // pinta las cifras de inmediato
+  renderSources();
+  if(supa){ await loadData(); }   // con backend, espera los datos reales antes de pintar el mapa
   renderAll();
 })();
